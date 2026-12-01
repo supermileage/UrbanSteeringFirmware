@@ -1,6 +1,3 @@
-build
-.vscode
-.pio
-.DS_Store
-*.swp
-*.bin
+/build/
+/.cache/
+/compile_commands.json

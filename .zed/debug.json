@@ -1,0 +1,9 @@
+[
+  {
+    "label": "STM32L432KC via OpenOCD",
+    "adapter": "GDB",
+    "request": "attach",
+    "program": "$ZED_WORKTREE_ROOT/build/Debug/UrbanSteeringFirmwareSTM32.elf",
+    "target": "127.0.0.1:3333"
+  }
+]
