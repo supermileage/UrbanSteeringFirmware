@@ -25,7 +25,10 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdint.h>
+#include <stdio.h>
+#include "adc.h"
+#include "usart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -117,13 +120,61 @@ void StartDefaultTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
-    osDelay(50);
+    // we need to get the ambient light phototransistor ADC reading prior to turning on
+    // our IR LED so we can mitigate noise. once we get our baseline ADC value of ambient
+    // light our phototransistor sees without any IR LED on, we turn on the IR LED, read the
+    // phototransistor ADC value, and subtract the ambient light reading we got. this is
+    // to protect against ambient light noise. we wait 40us to let the value settle. rn this
+    // is copied from previous firmware for no particular reason.
+
+    uint32_t ambient_raw = 0;
+    uint32_t illuminated_raw = 0;
+
+    // ensure IR LED is off so we can get our baseline value
+    HAL_GPIO_WritePin(DMS_IR_LED_GPIO_Port, DMS_IR_LED_Pin, GPIO_PIN_RESET);
+    osDelay(20); // i think 1ms is wayyyy too long
+
+    // read phototransisor ambient light baseline value
+    if (HAL_ADC_Start(&hadc1) == HAL_OK) {
+      if (HAL_ADC_PollForConversion(&hadc1, 5) == HAL_OK) {
+        ambient_raw = HAL_ADC_GetValue(&hadc1);
+      }
+    }
+
+    // turn on IR LED and read phototransistor value
+    HAL_GPIO_WritePin(DMS_IR_LED_GPIO_Port, DMS_IR_LED_Pin, GPIO_PIN_SET);
+    osDelay(2); // i think 1ms is wayyyy too long
+
+    // read phototransisor with IR light reflection
+    if (HAL_ADC_Start(&hadc1) == HAL_OK) {
+      if (HAL_ADC_PollForConversion(&hadc1, 5) == HAL_OK) {
+        illuminated_raw = HAL_ADC_GetValue(&hadc1);
+      }
+    }
+
+    HAL_GPIO_WritePin(DMS_IR_LED_GPIO_Port, DMS_IR_LED_Pin, GPIO_PIN_RESET);
+
+    int32_t reflected_ir = (int32_t)illuminated_raw - (int32_t)ambient_raw;
+    char line[80];
+    int length = snprintf(line, sizeof(line),
+                          "ambient=%lu illuminated=%lu reflected=%ld\r\n",
+                          (unsigned long)ambient_raw,
+                          (unsigned long)illuminated_raw,
+                          (long)reflected_ir);
+    if (length > 0 && (size_t)length < sizeof(line)) {
+      HAL_UART_Transmit(&huart2, (uint8_t *)line, (uint16_t)length, 20);
+    }
   }
   /* USER CODE END StartDefaultTask */
 }
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+
+// redirect syscall that printf uses to ST-Link virual COM port over UART
+int __io_putchar(int ch) {
+  uint8_t byte = (uint8_t)ch;
+  return HAL_UART_Transmit(&huart2, &byte, 1, 10);
+}
 
 /* USER CODE END Application */
