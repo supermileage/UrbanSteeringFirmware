@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/hamzah/projects/embedded/supermileage/UrbanSteeringFirmwareSTM32/build/Debug/cmake_install.cmake",
-		"/home/hamzah/projects/embedded/supermileage/UrbanSteeringFirmwareSTM32/build/Debug/cmake/stm32cubemx/cmake_install.cmake"
-	],
-	"Parallel" : false
-}
