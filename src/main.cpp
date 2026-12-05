@@ -108,7 +108,7 @@ void initializeDisplay() {
     display.addDynamicGraphicBinding(batteryVoltageVal, SteeringDisplay::Voltage);
     display.addDynamicGraphicBinding(currentSpeedVal, SteeringDisplay::Speed);
     display.addDynamicGraphicBinding(throttleVal, SteeringDisplay::Power);
-    display.addDynamicGraphicBinding(rpmVal, SteeringDisplay::Rpm);
+    //display.addDynamicGraphicBinding(rpmVal, SteeringDisplay::Rpm); //test fix
     display.addDynamicGraphicBinding(eShiftVal, SteeringDisplay::eShift);
     display.addDynamicGraphicBinding(lightsVal, SteeringDisplay::Lights);
     display.addDynamicGraphicBinding(turnLeftVal, SteeringDisplay::LeftSignal);
